@@ -182,17 +182,25 @@
 
 <script>
 
-const API = "https://script.google.com/macros/s/AKfycby1uwZMtoJjXsC5KZaQ6z6lhFh4TacnBH4h3QxRQuAO7xI7YOhR7tBKMKPCVokGtOj5Ig/exec"; // 🔥 ใส่ของคุณ
+const API = "https://script.google.com/macros/s/AKfycbwhdWTvBf4fEGgCihr8s-7ynGIMpy0rknZwu0W52mVmzLAvAJ5RDBUAsEs9P3MQaK6H9Q/exec"; // 🔥 ใส่ของคุณ
 
 let tab = "watching";
 let mode = "";
 let tempRow = 0;
 
-/* load */
 async function load() {
-  let res = await fetch(API + "?action=" + tab);
-  let data = await res.json();
-  render(data);
+  try {
+    let res = await fetch(API + "?action=" + tab);
+    let text = await res.text();   // 👈 เปลี่ยนจาก json → text
+
+    let data = JSON.parse(text);   // 👈 parse เอง
+
+    render(data);
+
+  } catch (err) {
+    console.log("LOAD ERROR:", err);
+    alert("โหลดข้อมูลไม่ได้ เช็ก API");
+  }
 }
 
 /* render */
