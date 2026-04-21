@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: radial-gradient(circle at top, #15152a, #0a0a12);
+      color: white;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .header img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    h2 { margin: 0; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      background: #1c1c2a;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .active { background: #4f46e5; }
+
+    .glass {
+      background: rgba(255,255,255,0.05);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: none;
+      background: #151526;
+      color: white;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #4f46e5;
+      color: white;
+      font-weight: bold;
+    }
+
+    .card {
+      background: #141424;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-del {
+      background: #ef4444;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .btn-watch {
+      background: #22c55e;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .popup {
+      display: none;
+      position: fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      background: rgba(0,0,0,0.7);
+      justify-content:center;
+      align-items:center;
+    }
+
+    .box {
+      background:#1c1c2a;
+      padding:20px;
+      border-radius:12px;
+      width:280px;
+      text-align:center;
+    }
+
+    .box input {
+      margin-top:10px;
+    }
+
+    .box button {
+      margin-top:10px;
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      background:#4f46e5;
+      color:white;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <img id="logo">
+    <h2>Anime Tracker</h2>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('watching')">📺 กำลังดูตอนล่าสุด</div>
+    <div class="tab" onclick="switchTab('later')">🕒 ยังไม่ดู</div>
+  </div>
+
+  <div class="glass">
+    <input id="title" placeholder="ชื่อเรื่อง">
+    <input id="link" placeholder="ลิ้ง">
+    <button class="btn" onclick="openAdd()">➕ เพิ่ม</button>
+  </div>
+
+  <div id="list"></div>
+
+</div>
+
+<div class="popup" id="popup">
+  <div class="box">
+    <div id="ptext">ใส่รหัส</div>
+    <input type="password" id="pass">
+    <button onclick="confirm()">ตกลง</button>
+  </div>
+</div>
+
+<script>
+
+const API = "https://script.google.com/macros/s/AKfycby1uwZMtoJjXsC5KZaQ6z6lhFh4TacnBH4h3QxRQuAO7xI7YOhR7tBKMKPCVokGtOj5Ig/exec"; // 🔥 ใส่ของคุณ
+
+let tab = "watching";
+let mode = "";
+let tempRow = 0;
+
+/* load */
+async function load() {
+  let res = await fetch(API + "?action=" + tab);
+  let data = await res.json();
+  render(data);
+}
+
+/* render */
+function render(data) {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach(d => {
+    list.innerHTML += `
+      <div class="card">
+        <div>${d.title}</div>
+
+        <div class="actions">
+          <a class="btn-watch" href="${d.link}" target="_blank">ดู</a>
+          <button class="btn-del" onclick="del(${d.row})">ลบ</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+/* switch */
+function switchTab(t) {
+  tab = t;
+
+  document.querySelectorAll(".tab").forEach((el,i)=>{
+    el.classList.remove("active");
+  });
+
+  document.querySelectorAll(".tab")[t==="watching"?0:1].classList.add("active");
+
+  load();
+}
+
+/* add */
+async function add() {
+  await fetch(API, {
+    method: "POST",
+    body: JSON.stringify({
+      action: "add",
+      title: title.value,
+      link: link.value,
+      pass: pass.value,
+      tab: tab
+    })
+  });
+
+  load();
+}
+
+/* delete */
+async function del(row) {
+  let p = prompt("รหัส:");
+
+  await fetch(API, {
+    method: "POST",
+    body: JSON.stringify({
+      action: "delete",
+      row: row,
+      pass: p,
+      tab: tab
+    })
+  });
+
+  load();
+}
+
+/* popup (ยังใช้ UI เดิมได้) */
+function openAdd() {
+  add();
+}
+
+/* logo (optional) */
+load();
+
+</script>
+
+</body>
+</html>
